@@ -4,7 +4,7 @@ API local de pagos de prueba con adaptadores para PayPal, Yappy y tarjetas media
 
 Separé el procesamiento de pagos de [Jon Commerse](https://github.com/Jonathan-stack-eng/jon-commerse) para poder probar aprobaciones, rechazos y respuestas de proveedores sin realizar cobros reales.
 
-![Informe de ejecución de las cuatro pruebas de los adaptadores de pagos](docs/vista.png)
+![Informe de ejecución de las cuatro pruebas de los adaptadores de pagos](.github/vista.png)
 
 *Salida de `node --test --test-reporter=spec` presentada como informe. Las pruebas usan respuestas simuladas.*
 

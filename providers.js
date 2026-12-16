@@ -27,10 +27,17 @@ export function providers(env,request=fetch){
     requireValue(r.ok)
     return r.json()
   }
-  async function pp(path,id,data){
+  let pendingToken
+  async function paypalToken(){
     const basic=Buffer.from(env.PAYPAL_CLIENT_ID+':'+env.PAYPAL_SECRET).toString('base64')
     const auth=await post(paypal+'/v1/oauth2/token',{Authorization:'Basic '+basic},new URLSearchParams({grant_type:'client_credentials'}))
-    return post(paypal+'/v2/checkout/orders'+path,{...json,Authorization:'Bearer '+requireValue(auth.access_token),'PayPal-Request-Id':id},data)
+    return requireValue(auth.access_token)
+  }
+  async function pp(path,id,data){
+    // Compartir solo la solicitud en curso, incluso si falla.
+    pendingToken ??= paypalToken().finally(()=>{pendingToken=undefined})
+    const token=await pendingToken
+    return post(paypal+'/v2/checkout/orders'+path,{...json,Authorization:'Bearer '+token,'PayPal-Request-Id':id},data)
   }
   async function execute(action,{method,ref,total,remote,alias,notice}){
     requireValue(methods.includes(method)&&/^[0-9a-f]{15}$/.test(ref)&&Number.isSafeInteger(total)&&total>0)
@@ -40,8 +47,8 @@ export function providers(env,request=fetch){
         const data=await pp('','create-'+ref,{intent:'CAPTURE',purchase_units:[{reference_id:ref,invoice_id:ref,amount:{currency_code:'USD',value}}],
           payment_source:{paypal:{experience_context:{shipping_preference:'NO_SHIPPING',user_action:'PAY_NOW',
             return_url:origin+'/?paypal='+ref,cancel_url:origin+'/?cancel='+ref}}}})
-        const link=data.links.find(l=>['payer-action','approve'].includes(l.rel))
-        return {remote:requireValue(data.id),url:redirect(link.href,['www.sandbox.paypal.com','sandbox.paypal.com'])}
+        const link=Array.isArray(data.links)&&data.links.find(l=>['payer-action','approve'].includes(l.rel))
+        return {remote:requireValue(data.id),url:redirect(requireValue(link?.href),['www.sandbox.paypal.com','sandbox.paypal.com'])}
       }
       requireValue(action==='capture'&&/^[A-Z0-9]{5,32}$/.test(remote))
       const data=await pp('/'+remote+'/capture','capture-'+ref,{})

@@ -41,3 +41,18 @@ test('Yappy entrega los parámetros del botón y valida el IPN',async()=>{
   notice.status='C'
   await assert.rejects(p.execute('notice',{...input,notice}))
 })
+
+test('PayPal comparte la autenticación concurrente y permite reintentar',async()=>{
+  let tokens=0
+  const service=providers(env,async url=>{
+    if(url.endsWith('/token')){
+      if(++tokens===1) throw Error('offline')
+      return Response.json({access_token:'mock'})
+    }
+    return Response.json({id:'ORDERTEST',links:[{rel:'approve',href:'https://sandbox.paypal.com/test'}]})
+  })
+  const start=()=>service.execute('start',{method:'paypal',ref,total})
+  await assert.rejects(start,/offline/)
+  await Promise.all([start(),start()])
+  assert.equal(tokens,2)
+})
