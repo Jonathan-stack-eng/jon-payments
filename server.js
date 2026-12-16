@@ -50,4 +50,4 @@ createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{
   }finally{
     active--
   }
-}).listen(3040,'127.0.0.1',()=>console.log('Jon Payments · 127.0.0.1:3040',simulation?'Simulación local':gateway.methods))
+}).listen(3040,'127.0.0.1',()=>console.log('Pulso Pagos · 127.0.0.1:3040',simulation?'Simulación local':gateway.methods))

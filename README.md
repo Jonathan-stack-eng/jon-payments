@@ -1,4 +1,4 @@
-# Jon Payments
+# Pulso Pagos
 
 API local de pagos de prueba con adaptadores para PayPal, Yappy y tarjetas mediante PagueloFácil.
 
