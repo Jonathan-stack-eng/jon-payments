@@ -17,6 +17,7 @@ createServer(async(req,res)=>{
     res.writeHead(403);return res.end('{}')
   }
   try{
+    req.setEncoding('utf8')
     let body=''
     for await(const chunk of req){
       body+=chunk
