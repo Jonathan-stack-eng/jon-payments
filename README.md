@@ -1,6 +1,22 @@
 # Jon Payments
 
-Servicio privado de Jonathan Cabrera para probar pagos en USD desde Node.js 24. Funciona como proceso independiente en 127.0.0.1:3040 y no necesita paquetes externos. No contiene rutas de producción.
+API local de pagos de prueba con adaptadores para PayPal, Yappy y tarjetas mediante PagueloFácil.
+
+Separé el procesamiento de pagos de [Jon Commerse](https://github.com/Jonathan-stack-eng/jon-commerse) para poder probar aprobaciones, rechazos y respuestas de proveedores sin realizar cobros reales.
+
+![Informe de ejecución de las cuatro pruebas de los adaptadores de pagos](docs/vista.png)
+
+*Salida de `node --test --test-reporter=spec` presentada como informe. Las pruebas usan respuestas simuladas.*
+
+## Qué valida cada integración
+
+| Proveedor | Comprobación |
+| --- | --- |
+| PayPal | El identificador de la orden, la referencia, el importe y la moneda coinciden con la captura. |
+| Yappy | El servicio verifica la firma de la notificación antes de aceptar el resultado. |
+| PagueloFácil | La tarjeta se introduce en el formulario alojado. El servicio limita los destinos de redirección y la conciliación es manual. |
+
+El [servidor HTTP](server.js) escucha en `127.0.0.1:3040` y autentica las solicitudes con una clave compartida. Los [adaptadores](providers.js) anuncian los métodos configurados. Las [pruebas](test/providers.test.js) pueden ejecutarse con Node.js 24 sin credenciales externas.
 
 ## Inicio rápido
 
@@ -23,3 +39,7 @@ Cambia JON_SIMULATION a 0 y reinicia. Solo se anuncian métodos con configuraci�
 - [PagueloFácil](https://developers.paguelofacil.com/guias/enlace-de-pago) necesita PF_CCLW del sandbox. Los datos de Visa y Mastercard se introducen en la página alojada. Coteja el importe y la referencia en el panel sandbox antes de confirmar manualmente la prueba en la tienda.
 
 No expongas el puerto 3040 a Internet. El servicio no almacena pedidos ni sustituye una conciliación contable. La disponibilidad de marcas y medios de prueba depende de cada proveedor. No se ha certificado la integración con cuentas comerciales.
+
+---
+
+[Jonathan Cabrera](https://github.com/Jonathan-stack-eng) · [LinkedIn](https://www.linkedin.com/in/jonathan-cabrera-16b753243/)
