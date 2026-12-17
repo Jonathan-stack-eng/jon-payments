@@ -1,5 +1,9 @@
 # Pulso Pagos
 
+[Abrir Pulso Pagos](https://pulso-pagos.jon-contabilidad.workers.dev/) · [Métodos de prueba](https://pulso-pagos.jon-contabilidad.workers.dev/api/v1/methods)
+
+El Worker publica el estado y los métodos de simulación. Órbita Store solicita aprobaciones y rechazos por un service binding. El Worker no contiene claves bancarias ni procesa pagos reales. Despliega con wrangler deploy antes de publicar la tienda.
+
 API local de pagos de prueba con adaptadores para PayPal, Yappy y tarjetas mediante PagueloFácil.
 
 Separé el procesamiento de pagos de [Jon Commerse](https://github.com/Jonathan-stack-eng/jon-commerse) para poder probar aprobaciones, rechazos y respuestas de proveedores sin realizar cobros reales.
