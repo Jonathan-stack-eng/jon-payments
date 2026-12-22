@@ -18,7 +18,8 @@ function readBody(req){
   return new Promise((resolve,reject)=>{
     const parts=[]
     let length=0
-    req.on('error',reject)
+    req.once('error',reject)
+    req.once('aborted',()=>reject(new Error('Solicitud interrumpida')))
     req.on('data',chunk=>{
       length+=chunk.length
       if(length>4096){
@@ -64,6 +65,7 @@ createServer({requestTimeout:15000,headersTimeout:10000},async(req,res)=>{
     else throw Error()
     res.end(JSON.stringify(result))
   }catch{
+    if(res.destroyed||res.headersSent)return
     res.writeHead(422);res.end('{"error":"No se pudo verificar la operación"}')
   }finally{
     active--
